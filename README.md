@@ -7,7 +7,7 @@
 
 ## 特徴
 
-- **ビルド不要の小さな構成** — 外部ライブラリ・依存関係なし。`index.html`・`model.js`・`worker.js`・`app.js` だけで動作。フォルダごと保存すればオフラインでも動作
+- **ビルド不要の小さな構成** — 外部ライブラリ・依存関係なし。`index.html`・`style.css`・`model.js`・`worker.js`・`app.js` だけで動作。フォルダごと保存すればオフラインでも動作
 - **すべての処理はブラウザ内で実行** — データはどこにも送信されません
 - **本物のミニTransformerを搭載** — JavaScriptで実装した小さなTransformerがページ内で実際に学習し、文章を生成します
 
@@ -38,7 +38,8 @@ open index.html
 ## 技術概要
 
 - ビルド不要の静的ファイル構成:
-  - `index.html`（HTML + CSS）
+  - `index.html`（HTML）
+  - `style.css`（スタイル）
   - `model.js`（ミニTransformerのモデル）
   - `worker.js`（学習用Web Worker）
   - `app.js`（UI・可視化）
