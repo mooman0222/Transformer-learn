@@ -683,8 +683,8 @@ footer {
         <h1>Transformerを<br>触って学ぶ</h1>
         <p class="sub">このページの中には<b>本物のミニTransformer</b>が入っています。ブラウザ上で学習させ、文字を生成させながら、その仕組みを4つのステップで確かめられます。</p>
         <div class="btnrow">
-          <button class="btn" onclick="document.getElementById('intro').scrollIntoView()">はじめから読む</button>
-          <button class="btn ghost" onclick="document.getElementById('step4').scrollIntoView()">学習ページへ</button>
+          <button class="btn" id="btnReadIntro">はじめから読む</button>
+          <button class="btn ghost" id="btnGotoStep4">学習ページへ</button>
         </div>
         <div class="model-status">
           <span class="status-label">MODEL</span>
@@ -740,7 +740,7 @@ footer {
             <h4>文字A</h4>
             <div class="flexrow">
               <input type="text" class="char-input" id="embChar1" maxlength="2" value="ん">
-              <button class="btn ghost" onclick="randomEmb(1)">ランダム</button>
+              <button class="btn ghost" id="btnRandomEmb1">ランダム</button>
             </div>
             <div class="bars" id="embBars1"></div>
             <p class="note">「<span id="embLabel1">ん</span>」の数字リスト（32個）</p>
@@ -749,7 +749,7 @@ footer {
             <h4>文字B</h4>
             <div class="flexrow">
               <input type="text" class="char-input" id="embChar2" maxlength="2" value="に">
-              <button class="btn ghost" onclick="randomEmb(2)">ランダム</button>
+              <button class="btn ghost" id="btnRandomEmb2">ランダム</button>
             </div>
             <div class="bars" id="embBars2"></div>
             <p class="note">「<span id="embLabel2">に</span>」の数字リスト（32個）</p>
@@ -864,7 +864,7 @@ footer {
           <h4>ためしてみよう: 注目度ヒートマップ</h4>
           <div class="flexrow">
             <input type="text" class="grow-input" id="attText" value="こんにちは みなさん" aria-label="注目度を見る文章">
-            <button class="btn btn-block-sm" onclick="drawAttention()">注目を見る</button>
+            <button class="btn btn-block-sm" id="btnShowAtt">注目を見る</button>
           </div>
           <div class="flexrow">
             <div>
@@ -920,8 +920,8 @@ footer {
           </div>
           <p class="note" id="lossChartNote">点線は「デタラメ予測」のライン（文字を毎回あてずっぽうで選んだときのロス）。この線より下になるほど、実際にパターンを覚えています。</p>
           <div class="btnrow">
-            <button class="btn" id="btnTrain" onclick="startTraining()">最初から学習し直す</button>
-            <button class="btn ghost" id="btnStop" onclick="stopTraining()" disabled>学習を止める</button>
+            <button class="btn" id="btnTrain">最初から学習し直す</button>
+            <button class="btn ghost" id="btnStop" disabled>学習を止める</button>
           </div>
         </div>
         <div class="box">
@@ -942,8 +942,8 @@ footer {
           </div>
           <p class="note">温度が低いと「堅実な」答えに、高いと「自由奔放な」答えになります。</p>
           <div class="btnrow">
-            <button class="btn" onclick="doGenerate()">生成する</button>
-            <button class="btn ghost" onclick="doGenerate(true)">もう1回 生成する</button>
+            <button class="btn" id="btnGenerate">生成する</button>
+            <button class="btn ghost" id="btnGenerateAgain">もう1回 生成する</button>
           </div>
           <div class="outputbox" id="genOutput">（ここに生成された文章が出ます）</div>
           <p class="note" id="genNote"></p>

@@ -739,6 +739,17 @@ $("attHead").addEventListener("change", drawAttention);
 $("tempRange").addEventListener("input", () => { $("tempVal").textContent = parseFloat($("tempRange").value).toFixed(2); });
 $("genSeed").addEventListener("keydown", ev => { if (ev.key === "Enter") doGenerate(); });
 
+// ボタンのクリックもここで一括して割り当てる（HTML側にはスクリプトを書かない）。
+$("btnReadIntro").addEventListener("click", () => $("intro").scrollIntoView());
+$("btnGotoStep4").addEventListener("click", () => $("step4").scrollIntoView());
+$("btnRandomEmb1").addEventListener("click", () => randomEmb(1));
+$("btnRandomEmb2").addEventListener("click", () => randomEmb(2));
+$("btnShowAtt").addEventListener("click", drawAttention);
+$("btnTrain").addEventListener("click", startTraining);
+$("btnStop").addEventListener("click", stopTraining);
+$("btnGenerate").addEventListener("click", () => doGenerate());
+$("btnGenerateAgain").addEventListener("click", () => doGenerate(true));
+
 try { updateEmbedding(); } catch (e) { console.error("Embedding描画エラー:", e); }
 try { updatePosition(); } catch (e) { console.error("位置情報描画エラー:", e); }
 try { drawAttention(); } catch (e) { console.error("Attention描画エラー:", e); }
