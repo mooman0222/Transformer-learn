@@ -1,13 +1,13 @@
 # Transformerを触って学ぶ
 
 非エンジニアの方向けに、Transformerの仕組みを「触りながら」学べる学習サイトです。
-ブラウザ上で動作する本物のミニTransformer（約3万パラメータ）を、その場で学習・生成しながら仕組みを体感できます。
+ブラウザ上で動作する本物のミニTransformer（約3万パラメータ）を、その場で学習させ、文章を生成させながら仕組みを体感できます。
 
 **公開ページ: https://mooman0222.github.io/Transformer-learn/**
 
 ## 特徴
 
-- **ビルド不要の小さな構成** — 外部ライブラリ・依存関係なし。`index.html`・`style.css`・`model.js`・`worker.js`・`app.js` だけで動作。フォルダごと保存すればオフラインでも動作
+- **ビルド不要の小さな構成** — 外部ライブラリ・依存関係なし。`index.html`・`style.css`・`model.js`・`worker.js`・`app.js` だけで動作し、フォルダごと保存すればオフラインでも使えます
 - **すべての処理はブラウザ内で実行** — データはどこにも送信されません
 - **本物のミニTransformerを搭載** — JavaScriptで実装した小さなTransformerがページ内で実際に学習し、文章を生成します
 
@@ -43,10 +43,10 @@ open index.html
   - `model.js`（ミニTransformerのモデル）
   - `worker.js`（学習用Web Worker）
   - `app.js`（UI・可視化）
-- 学習は Web Worker（`worker.js`）で実行し、UIの固まりを防止。`worker.js` は `importScripts("model.js")` でモデルを読み込む。Workerが使えない環境ではメインスレッド学習にフォールバック
+- 学習は Web Worker（`worker.js`）で実行し、UIが固まるのを防ぎます。`worker.js` は `importScripts("model.js")` でモデルを読み込みます。Workerが使えない環境ではメインスレッド学習にフォールバックします
 - ミニTransformerの仕様（`model.js` 内の定数より）:
   - 次元数 32、Attentionヘッド 2、層数 2、コンテキスト長 12
-  - 学習: 800ステップ、バッチサイズ 8、ひらがなの定型文（あいさつ・感情語）で学習
+  - 学習: 800ステップ、バッチサイズ 8、ひらがなの定型文（あいさつ・感情語）
 - 可視化は `<canvas>` で実装（棒グラフ・ヒートマップ・ロスチャート）
 
 ## ライセンス
