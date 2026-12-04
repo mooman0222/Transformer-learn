@@ -13,10 +13,11 @@
     <a class="logo" href="#top">Transformer<span>を触って学ぶ</span></a>
     <div class="links">
       <a class="navlink" href="#intro">はじめに</a>
-      <a class="navlink" href="#step1">Embedding</a>
-      <a class="navlink" href="#step2">位置情報</a>
-      <a class="navlink" href="#step3">Attention</a>
-      <a class="navlink" href="#step4">学習</a>
+      <a class="navlink" href="#step1">数字にする</a>
+      <a class="navlink" href="#step2">順番</a>
+      <a class="navlink" href="#step3">注目</a>
+      <a class="navlink" href="#step4">予測</a>
+      <a class="navlink" href="#step5">学習</a>
       <a class="navlink" href="#glossary">用語集</a>
     </div>
   </div>
@@ -28,10 +29,10 @@
     <div class="hero-grid">
       <div class="hero-copy">
         <h1>Transformerを<br>触って学ぶ</h1>
-        <p class="sub">このページの中には<b>本物のミニTransformer</b>が入っています。ブラウザ上で学習させ、文字を生成させながら、その仕組みを4つのステップで確かめられます。</p>
+        <p class="sub">このページには<b>本物のミニTransformer</b>が入っています。文字が数字になり、次の1文字が選ばれるまでを、<b>5つの段階</b>に分けて上から順に追いかけます。実際に動いている数字を覗きながら読めるのが特徴です。</p>
         <div class="btnrow">
           <button class="btn" id="btnReadIntro">はじめから読む</button>
-          <button class="btn ghost" id="btnGotoStep4">学習ページへ</button>
+          <button class="btn ghost" id="btnGotoStep5">学習の章へ</button>
         </div>
         <div class="model-status">
           <span class="status-label">MODEL</span>
@@ -53,38 +54,46 @@
       <p class="rail-title">目次</p>
       <nav class="rail-nav">
         <a href="#intro"><span>00</span>はじめに</a>
-        <a href="#step1"><span>01</span>Embedding</a>
-        <a href="#step2"><span>02</span>位置エンコーディング</a>
-        <a href="#step3"><span>03</span>Attention</a>
-        <a href="#step4"><span>04</span>学習</a>
-        <a href="#summary"><span>05</span>まとめ</a>
-        <a href="#glossary"><span>06</span>用語集</a>
+        <a href="#step1"><span>01</span>文字を数字に</a>
+        <a href="#step2"><span>02</span>順番を足す</a>
+        <a href="#step3"><span>03</span>関係を見る</a>
+        <a href="#step4"><span>04</span>次を選ぶ</a>
+        <a href="#step5"><span>05</span>学習する</a>
+        <a href="#summary"><span>06</span>まとめ</a>
+        <a href="#glossary"><span>07</span>用語集</a>
       </nav>
     </aside>
 
     <div class="content">
 
       <section id="intro">
-        <h2>AIって、なにをしているの?</h2>
-        <p class="lead">じつは「<mark>次に来る文字を予測する</mark>」ことをひたすらくり返しているだけ。それだけで文章が書けたり、会話ができたりするように見えるのです。</p>
-        <p>Transformerという仕組みは、この予測ができるようにするための<strong>「言葉の整理整頓」</strong>の方法です。大きく分けて4つのステップに分解できます。</p>
-        <div class="flow">
-          <div class="fstep"><b>① 言葉 → 数字</b><small>文字を数字のリストに変換</small></div>
-          <div class="fstep"><b>② 順番を記録</b><small>場所ごとの数字を足す</small></div>
-          <div class="fstep"><b>③ お互いに注目</b><small>「関連する文字」を強調</small></div>
-          <div class="fstep"><b>④ 次を予測</b><small>いちばん自然な文字を選ぶ</small></div>
+        <h2>このページのAIがやっていること</h2>
+        <p class="lead">このページの中には、<b>本物の小さなTransformer</b>が入っています。やっていることは、たった1つ。<mark>「次に来る文字」を当てること</mark>です。</p>
+        <p>当てる、をくり返すと文章になります。「こんにちは」に続く1文字を決め、また次の1文字を決める。それだけで、文章が書けているように見えます。</p>
+        <div class="box">
+          <h4>このページで追いかける例</h4>
+          <p style="font-family:var(--serif);font-size:22px;letter-spacing:0.05em;color:var(--ink);margin:6px 0 4px">こんにちは → <b>?</b></p>
+          <p class="note">この1つの例を、5つの段階に分けて上から順に見ていきます。各段階の終わりに「次に気になること」を置いてあるので、そのまま読み進めれば筋道がつながります。</p>
         </div>
-        <p class="note">このページではこの4ステップを1つずつ「触って」体験できます。数式はほとんど出てきません。文字と数字のイメージで考えてください。<br>処理はすべてあなたのブラウザの中で行われます。データはどこにも送信されません。</p>
+        <div class="flow five">
+          <div class="fstep"><b>① 数字にする</b><small>文字を32個の数字へ</small></div>
+          <div class="fstep"><b>② 順番を足す</b><small>何文字目かを記録</small></div>
+          <div class="fstep"><b>③ 関係を見る</b><small>前の文字を見渡す</small></div>
+          <div class="fstep"><b>④ 次を選ぶ</b><small>候補に確率をつける</small></div>
+          <div class="fstep"><b>⑤ 学習する</b><small>間違いを直して賢く</small></div>
+        </div>
+        <p class="note">ページを開くと、このAIの学習が自動で始まります。数秒から十数秒で終わり、それ以降の図は学習済みの内容を表示します。このページのAIは、あいさつなどの短いひらがな文だけで学習しています。扱える文字は限られていますが、しくみは本物のTransformerと同じです。処理はすべてブラウザの中で行われ、データはどこにも送信されません。</p>
       </section>
 
       <section id="step1">
         <div class="stepno">STEP 1 <em>／ 言葉を数字に変える</em></div>
-        <h2>Embedding<span class="nowrap">（エンベディング）</span></h2>
-        <p class="lead">コンピュータは「ん」という文字をそのままでは扱えません。だから<mark><span class="nowrap">数字のリスト（ベクトル）</span></mark>に変換します。</p>
-        <p>このページのAIでは1つの文字を<strong>32個の数字のリスト</strong>に変換します。下の棒グラフは<span class="nowrap">文字1つ分</span>の「数字の形」です。棒の高さが数字の大きさを表します。</p>
+        <h2>文字を数字にする</h2>
+        <p class="ask">AIは「ん」という文字を、そのままでは計算できません。どうするのでしょうか。</p>
+        <p class="lead">答えは、<mark>数字のリスト</mark>に置き換えることです。このページのAIでは、1文字を<b>32個の数字</b>で表します。</p>
+        <p>下の棒グラフが、文字1つ分の「数字の形」です。棒が上なら正の数、下なら負の数。32個の数字が1組になって、その文字の特徴を表します。</p>
         <div class="grid2">
           <div class="box">
-            <h4>文字A</h4>
+            <h4>比べる文字 1</h4>
             <div class="flexrow">
               <input type="text" class="char-input" id="embChar1" maxlength="2" value="ん">
               <button class="btn ghost" id="btnRandomEmb1">ランダム</button>
@@ -93,7 +102,7 @@
             <p class="note">「<span id="embLabel1">ん</span>」の数字リスト（32個）</p>
           </div>
           <div class="box">
-            <h4>文字B</h4>
+            <h4>比べる文字 2</h4>
             <div class="flexrow">
               <input type="text" class="char-input" id="embChar2" maxlength="2" value="に">
               <button class="btn ghost" id="btnRandomEmb2">ランダム</button>
@@ -106,30 +115,33 @@
           <span><i class="sw-indigo"></i>正の値</span>
           <span><i class="sw-accent"></i>負の値</span>
         </div>
+        <p class="note">32という数は、このページのAIの設計値です。数を小さくしてあるので、1文字の「数字の形」を最後まで目で追えます。文字を変えると、形も変わります。</p>
         <div class="box">
-          <h4>似ている度（コサイン類似度）</h4>
-          <p>「数字の形が近いほど似ている」と考えます。形がピッタリ同じなら <b>1.0</b>、まったく無関係なら <b>0</b> に近くなります。</p>
+          <h4>似ている文字は似ている数字になる</h4>
+          <p>2つの数字の形がどれだけ近いかを、<b>似ている度</b>（コサイン類似度）で測れます。形が同じなら <b>1.0</b>、まったく無関係なら <b>0</b> に近くなります。</p>
           <div class="statrow">
             <div class="stat"><span class="num" id="embSim">--</span><span class="lbl">／ 1.0</span></div>
           </div>
           <p class="note" id="embSimNote"></p>
         </div>
         <div class="box">
-          <h4>「<span id="embRankFor">ん</span>」にいちばん似ている文字は?</h4>
+          <h4>「<span id="embRankFor">ん</span>」に似ている文字は?</h4>
           <div id="embRank"></div>
-          <p class="note" id="embRankNote">学習が進むと、この「似ている」に意味が生まれます（例: よく同じ場所に出る文字どうしが似てくる）。</p>
+          <p class="note" id="embRankNote">この並びは、AIが学習で身につけたものです。よく似た使われ方をする文字ほど、数字の形も似てきます。</p>
         </div>
         <div class="box keypoint">
-          <h4>ここがポイント</h4>
-          <p>「言葉を数字にする」ことの意味は、<strong>似た言葉どうしを似た数字の形にできる</strong>ことです。人間の感覚で言えば「色」や「位置」のようなもので、これがAIの言葉の世界の地図になります。</p>
+          <h4>ここまでのまとめ</h4>
+          <p>文字を数字にすると、コンピュータが計算できるようになります。しかも<strong>似た文字は似た数字</strong>になるので、「意味の近さ」も数字で表せます。</p>
         </div>
+        <p class="bridge"><b>次に気になること:</b> 数字にしてしまうと、文字の「順番」の情報が消えます。「こんにちは」も「はちにんこ」も、同じ5組の数字の集まりになってしまうのです。→ STEP 2</p>
       </section>
 
       <section id="step2">
-        <div class="stepno">STEP 2 <em>／ 順番を覚える</em></div>
-        <h2>位置エンコーディング</h2>
-        <p class="lead">「こんにちは」と「はちにんこ」は、<b>文字は同じでも意味がちがいます</b>。AIが順番を区別できるように、<mark>「場所ごとの数字」を足し算</mark>します。</p>
-        <p>昔からある方法は「サイン波」という波の形を使うものです。位置が1つ変わるだけで、足される数字が変わります。</p>
+        <div class="stepno">STEP 2 <em>／ 順番を足す</em></div>
+        <h2>何文字目かを足す</h2>
+        <p class="ask">「こんにちは」と「はちにんこ」は、同じ5文字です。AIはどう区別するのでしょうか。</p>
+        <p class="lead">答えは、<mark>「何文字目か」を表す数字を足す</mark>ことです。文字の数字に、場所の数字を足し算します。</p>
+        <p>場所の数字の作り方には2通りあります。昔から使われている「サイン波」という波の形を使う方法と、このページのAIのように「場所ごとの表」を学習で調整する方法です。まずはサイン波のイメージから見てみましょう。</p>
         <div class="box">
           <h4>波の形で位置を表す（イメージ）</h4>
           <input type="range" id="posSlider" min="0" max="11" step="1" value="3" style="margin-bottom:6px">
@@ -141,10 +153,10 @@
             <span><i class="sw-accent"></i>コサイン波（周期6）</span>
             <span><i class="sw-gold"></i>サイン波（周期3）</span>
           </div>
-          <p class="note" style="margin-top:10px">サイン波は場所ごとにちがう数字の組をくれる。だからAIは「今どこにいるか」がわかる。</p>
+          <p class="note" style="margin-top:10px">スライダーを動かすと、選んだ場所の数字が変わります。位置が1つ変わるだけで、足される数字の組が変わるのが分かります。</p>
         </div>
         <div class="box">
-          <h4>ミニAIがじっさいに学習した「場所の数字」</h4>
+          <h4>ミニAIが実際に学習した「場所の数字」</h4>
           <div class="canvaswrap">
             <canvas id="wpeCanvas" class="demo" width="880" height="240" aria-label="学習済みの位置埋め込みを表すヒートマップ"></canvas>
           </div>
@@ -152,10 +164,10 @@
             <span><i class="sw-indigo"></i>正の値</span>
             <span><i class="sw-accent"></i>負の値</span>
           </div>
-          <p class="note" style="margin-top:10px">縦 = 場所（位置0〜11）、横 = 32個の数字。色が濃いほど0から離れた値になり、青は正、赤は負を表します。このページのAIもこの表を<strong>学習で調整</strong>しています。</p>
+          <p class="note" style="margin-top:10px">縦 = 場所（位置0〜11）、横 = 32個の数字。青は正、赤は負で、色が濃いほど0から離れた値です。このページのAIはサイン波ではなく、この表の数字を<strong>学習で調整</strong>しています。</p>
         </div>
         <div class="box">
-          <h4>ためしてみよう: 同じ文字でも場所が違うと数字が変わる</h4>
+          <h4>同じ文字でも場所が違えば別の数字</h4>
           <div class="flexrow">
             <div>
               <label class="lbl" for="posChar">文字</label>
@@ -173,25 +185,28 @@
           <div class="grid2" style="margin-top:14px">
             <div>
               <div class="bars" id="posBarsA"></div>
-              <p class="note">場所Aの「ん」</p>
+              <p class="note" id="posCapA">場所Aの「ん」</p>
             </div>
             <div>
               <div class="bars" id="posBarsB"></div>
-              <p class="note">場所Bの「ん」</p>
+              <p class="note" id="posCapB">場所Bの「ん」</p>
             </div>
           </div>
           <p class="muted" id="posMsg"></p>
         </div>
         <div class="box keypoint">
-          <h4>ここがポイント</h4>
-          <p>「文字の数字」と「場所の数字」を足すことで、<strong>「位置0の『ん』」と「位置5の『ん』」が別のものとして扱える</strong>ようになります。これで順番の情報がAIに入ります。</p>
+          <h4>ここまでのまとめ</h4>
+          <p>「文字の数字」と「場所の数字」を足すことで、<strong>同じ文字でも場所が違えば別のもの</strong>として扱えます。これで順番の情報が入りました。</p>
         </div>
+        <p class="bridge"><b>次に気になること:</b> まだ各文字は<strong>自分の数字しか持っていません</strong>。「ん」は「に」や「ち」のことを知らないままです。次の文字を当てるには、前の文字の情報が要ります。→ STEP 3</p>
       </section>
 
       <section id="step3">
         <div class="stepno">STEP 3 <em>／ お互いに注目する</em></div>
-        <h2>Attention<span class="nowrap">（アテンション）</span></h2>
-        <p class="lead">文章の中で、ある文字が「他のどの文字と関係しているか」をAIが自分で見つける仕組みです。これを<mark>「注目度」</mark>と呼びます。</p>
+        <h2>前の文字を見渡す</h2>
+        <p class="ask">「ん」の次を当てるには、「こ」「ん」「に」「ち」「は」の並びを知る必要があります。どうやって他の文字の情報を取り込むのでしょうか。</p>
+        <p class="lead">答えは、<mark>注目（Attention）</mark>です。各文字が、前の文字のどれをどれくらい見るかを、自分で決めます。</p>
+        <p>そのために、各文字は3つの役割を持ちます。</p>
         <div class="qkv">
           <div class="box">
             <h4><span class="k">Q</span>質問票</h4>
@@ -206,11 +221,11 @@
             <p class="note">注目した相手の「本当の内容」を表す。注目度が高い相手ほど、その中身を多く取り込む。</p>
           </div>
         </div>
-        <p>質問（Q）と自己紹介（K）が合うほど、その文字に<strong>強く注目</strong>します。注目度は0〜1の割合で表され、表（ヒートマップ）にすると一目でわかります。</p>
+        <p>質問（Q）と自己紹介（K）が合うほど、その文字を<strong>強く見ます</strong>。見る強さは0〜1の割合で表され、表（ヒートマップ）にすると一目でわかります。</p>
         <div class="box">
           <h4>ためしてみよう: 注目度ヒートマップ</h4>
           <div class="flexrow">
-            <input type="text" class="grow-input" id="attText" value="こんにちは みなさん" aria-label="注目度を見る文章">
+            <input type="text" class="grow-input" id="attText" value="こんにちは" aria-label="注目度を見る文章">
             <button class="btn btn-block-sm" id="btnShowAtt">注目を見る</button>
           </div>
           <div class="flexrow">
@@ -235,27 +250,63 @@
               <span><i class="sw-strong"></i>強い</span>
             </div>
           </div>
+          <p class="note">このAIは<strong>層が2つ、ヘッドが2つ</strong>あります。層は処理を重ねる段数、ヘッドは注目の担当を分けたものです。同じ文章でも、どの層・どのヘッドを見るかで注目の形が変わります。</p>
           <p class="warnnote" id="attWarn"></p>
           <div class="canvaswrap">
             <canvas id="attCanvas" class="demo" aria-label="Attentionの注目度ヒートマップ"></canvas>
           </div>
-          <p class="note">縦 = 「注目する側」、横 = 「注目される側」。色が濃いほど、その文字への注目度が高い。右上の斜線を引いた部分は「未来の文字」で、まだ見えないので注目できない<span class="nowrap">（次に来る文字を予測するAIの決まり）</span>。</p>
+          <p class="note">縦 = 「注目する側」、横 = 「注目される側」。色が濃いほど、その文字への注目度が高い。1行の合計は、どの行でも<strong>100%</strong>になります。注目は「配分」なので、どこかに強く注目すると、ほかへの注目がその分だけ減ります。</p>
+          <p class="note">右上の斜線は「未来の文字」です。このAIの仕事は「次に来る文字を当てる」ことなので、答えである未来を見てしまうと予測の練習になりません。だから各文字は、自分より前の文字にしか注目できません。</p>
         </div>
         <div class="box">
           <h4>だれに注目している?</h4>
+          <p class="note">上の表を、1行ずつ「いちばん強く注目している相手」だけ抜き出したものです。</p>
           <div id="attTopList"></div>
         </div>
         <div class="box keypoint">
-          <h4>ここがポイント</h4>
-          <p>学習前のAIは、注目の向きがデタラメです。学習すると、<strong>「ん」→「に」のような、文章のパターンに合う注目</strong>を身につけます。AttentionがTransformerの中心です。</p>
+          <h4>ここまでのまとめ</h4>
+          <p>Attentionがあると、各文字は<strong>前の文字の情報を取り込んだ数字</strong>になります。「ん」は「に」や「ち」を見て、自分の意味を更新できるわけです。これがTransformerの中心です。</p>
         </div>
+        <p class="bridge"><b>次に気になること:</b> 文脈を集めた数字ができました。でも、そこからどうやって「次の1文字」を決めるのでしょうか。→ STEP 4</p>
       </section>
 
       <section id="step4">
-        <div class="stepno">STEP 4 <em>／ ミニAIを育てる</em></div>
-        <h2>学習 = 予測して、まちがえたら直す</h2>
-        <p class="lead">ここまでに見た4つをつなげます。このAIは<mark>「文章の続きの文字」を予測</mark>することを練習します。</p>
-        <p>やり方はかんたんです。<b>① 予測する → ② 答え合わせ（ロスを計算） → ③ 少しだけ直す → くり返す</b>。この「③ 直す」を何百回もやると、次第にそれらしい文章を出せるようになります。ロス（損失）は「予測の外れ具合」で、<strong>小さいほど賢い</strong>です。</p>
+        <div class="stepno">STEP 4 <em>／ 次の文字を選ぶ</em></div>
+        <h2>次の文字に確率をつける</h2>
+        <p class="ask">前の文字の情報を集めた数字から、どうやって「次の1文字」を決めるのでしょうか。</p>
+        <p class="lead">答えは、<mark>すべての文字に「次に来そう度」を点数づけ</mark>し、確率に変えることです。</p>
+        <p>このページのAIは、ひらがなと空白を合わせた文字すべてについて「次に来る確率」を出します。合計は必ず100%になります。だから「次の文字はこれ」と1つに決まるのではなく、<strong>候補それぞれの確率</strong>が出てきます。</p>
+        <div class="box">
+          <h4>いまのモデルが考える「次の文字」</h4>
+          <div class="flexrow">
+            <div class="field" style="flex:1 1 320px">
+              <label class="lbl" for="predText">ここまでの文字（ひらがな）</label>
+              <input type="text" id="predText" value="こんにち">
+            </div>
+          </div>
+          <div id="predBars" style="margin-top:12px"></div>
+          <p class="note" id="predNote"></p>
+          <p class="note">文字を足したり消したりすると、確率が変わります。「こんにち」まで入れると「は」が、「おは」まで入れると「よ」が高くなるはずです。</p>
+        </div>
+        <div class="box">
+          <h4>温度（= 冒険度）で確率の尖り方が変わる</h4>
+          <label class="lbl" for="predTemp">温度: <b id="predTempVal">1.00</b></label>
+          <input type="range" id="predTemp" min="0.2" max="1.5" step="0.05" value="1">
+          <p>温度を低くすると1位に集中し、高くすると全体にばらけます。文章生成では、この確率から<strong>抽選</strong>して次の文字を選びます。だから温度が低いと堅実に、高いと自由奔放になります。</p>
+        </div>
+        <div class="box keypoint">
+          <h4>ここまでのまとめ</h4>
+          <p>予測とは、<strong>次の文字の候補に確率を配ること</strong>です。いちばん高いものを選べば堅実、抽選すれば多様になります。「文章生成」の正体はこれです。</p>
+        </div>
+        <p class="bridge"><b>次に気になること:</b> 学習前のAIは、この確率がほぼデタラメでした。どうやって「当たる」確率を身につけたのでしょうか。→ STEP 5</p>
+      </section>
+
+      <section id="step5">
+        <div class="stepno">STEP 5 <em>／ ミニAIを育てる</em></div>
+        <h2>間違いを直して賢くする</h2>
+        <p class="ask">確率を「当たる」ようにするために、AIは何をしているのでしょうか。</p>
+        <p class="lead">答えは、<mark>予測 → 答え合わせ → 少し直す</mark>をくり返すことです。</p>
+        <p>学習用の文から1文字を隠し、AIに当てさせます。当たったか外れたかを採点し、外れが小さくなるように中の数字をほんの少し動かす。これを800回くり返します。外れの大きさを<strong>ロス</strong>と呼び、小さいほど賢い状態です。</p>
         <div class="box">
           <h4>学習のようす（ロス・チャート）</h4>
           <div class="statrow">
@@ -267,7 +318,7 @@
           </div>
           <p class="note" id="lossChartNote">点線は「デタラメ予測」のライン（文字を毎回あてずっぽうで選んだときのロス）。この線より下になるほど、実際にパターンを覚えています。</p>
           <div class="btnrow">
-            <button class="btn" id="btnTrain">最初から学習し直す</button>
+            <button class="btn" id="btnTrain">学習を始める</button>
             <button class="btn ghost" id="btnStop" disabled>学習を止める</button>
           </div>
         </div>
@@ -282,12 +333,8 @@
               <label class="lbl" for="genSeed">はじまりの文字（ひらがな）</label>
               <input type="text" id="genSeed" value="こんにちは">
             </div>
-            <div class="field">
-              <label class="lbl" for="tempRange">温度（= 冒険度）: <b id="tempVal">0.7</b></label>
-              <input type="range" id="tempRange" min="0.2" max="1.5" step="0.05" value="0.7">
-            </div>
           </div>
-          <p class="note">温度が低いと「堅実な」答えに、高いと「自由奔放な」答えになります。</p>
+          <p class="note">STEP 4 の温度をそのまま使って、確率から1文字ずつ抽選します。</p>
           <div class="btnrow">
             <button class="btn" id="btnGenerate">生成する</button>
             <button class="btn ghost" id="btnGenerateAgain">もう1回 生成する</button>
@@ -302,11 +349,13 @@
       </section>
 
       <section id="summary">
-        <h2>まとめ: Transformerの3つのおさらい</h2>
+        <h2>まとめ: 次の1文字までの5段階</h2>
         <ul class="tips">
-          <li><strong>言葉は数字に変わる</strong>（Embedding）。似た言葉は似た数字になる。</li>
-          <li><strong>順番は「場所の数字」で区別する</strong>。同じ文字でも場所が違えば別のもの。</li>
-          <li><strong>Attentionで「関係」を学ぶ</strong>。そして「次の文字」を予測する練習をくり返すと、AIは賢くなっていく。</li>
+          <li><strong>① 数字にする</strong>（Embedding）。似た文字は似た数字になる。</li>
+          <li><strong>② 順番を足す</strong>（位置）。何文字目かで、別のものとして扱える。</li>
+          <li><strong>③ 関係を見る</strong>（Attention）。前の文字の情報を取り込む。</li>
+          <li><strong>④ 次を選ぶ</strong>（予測）。すべての文字に確率を配り、1つ選ぶ。</li>
+          <li><strong>⑤ 学習する</strong>。予測と答え合わせをくり返し、外れを小さくする。</li>
         </ul>
         <p class="note">このページのミニAIは約3万個のパラメータ（つまみ）を持っています。ChatGPTクラスのモデルは数千億個です。でも基本のしくみは同じです。</p>
       </section>
@@ -331,11 +380,15 @@
         </details>
         <details>
           <summary>温度（temperature）</summary>
-          <p>文章生成のときのランダムさの調整。低い = 堅実・同じ答えになりやすい。高い = 自由・意外な答えになりやすい。</p>
+          <p>確率のばらけ具合を調整する値。低い = 1位に集中して堅実。高い = ばらけて自由。</p>
         </details>
         <details>
           <summary>Attention（アテンション）</summary>
           <p>各トークンが他のトークンにどれだけ注目するかを計算する仕組み。Transformerの中心にある部分。</p>
+        </details>
+        <details>
+          <summary>因果マスク</summary>
+          <p>未来の文字を見ないようにする仕組み。このページでは、ヒートマップ右上の斜線部分がそれにあたる。</p>
         </details>
         <details>
           <summary>Transformer</summary>

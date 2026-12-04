@@ -21,8 +21,6 @@ let trainStep = 0;
 let lossHistory = [];
 let training = false;
 let lastSampleStep = -999;
-let autoStarted = false;
-let userStopped = false;
 // Web Workerで学習する場合の管理用。Workerが使えない環境では
 // 従来どおりメインスレッドの scheduleChunk/doChunk にフォールバックする。
 let trainWorker = null;
@@ -39,7 +37,8 @@ function setGenerationPlaceholder(text) {
   if (out && out.textContent.trim().charAt(0) === "（") out.textContent = text;
 }
 
-function updateStatus() {  const chip = $("statusChip");
+function updateStatus() {
+  const chip = $("statusChip");
   const fill = $("statusFill");
   const cur = lossHistory.length ? lossHistory[lossHistory.length - 1] : null;
   const pct = Math.min(100, Math.round(trainStep / STEPS * 100));
@@ -60,6 +59,8 @@ function updateStatus() {  const chip = $("statusChip");
     chip.textContent = "停止中（" + pct + "%）";
     fill.style.width = pct + "%";
   }
+  const btn = $("btnTrain");
+  if (btn) btn.textContent = (trainStep === 0 && !training) ? "学習を始める" : "最初から学習し直す";
 }
 
 function renderBars(id, vec, vmax) {
@@ -242,6 +243,10 @@ function updatePosition() {
   const ch = Array.from($("posChar").value)[0] || "ん";
   const id = TOK[ch];
   const pa = parseInt($("posA").value), pb = parseInt($("posB").value);
+  // キャプションは入力した文字に追従させる（固定文言のままだと別の文字を
+  // 選んだときに「ん」と表示され、表示が食い違う）。
+  $("posCapA").textContent = "場所" + pa + "の「" + ch + "」";
+  $("posCapB").textContent = "場所" + pb + "の「" + ch + "」";
   if (id === undefined) {
     $("posMsg").textContent = "この文字は学習データにないので表示できません。ひらがなで入力してみてください。";
     // 古い表示が残らないよう、棒グラフをクリアする
@@ -594,6 +599,7 @@ function handleWorkerMessage(ev) {
       try { updateEmbedding(); } catch (e) { console.error("Embedding描画エラー:", e); }
       try { updatePosition(); } catch (e) { console.error("位置情報描画エラー:", e); }
       try { drawAttention(); } catch (e) { console.error("Attention描画エラー:", e); }
+      try { drawPrediction(); } catch (e) { console.error("予測描画エラー:", e); }
     }
     updateStatUI();
     updateStatus();
@@ -643,16 +649,6 @@ function setupTrainWorker() {
   }
 }
 
-function startAutoTraining() {
-  if (autoStarted || userStopped || trainStep >= STEPS) return;
-  autoStarted = true;
-  training = true;
-  $("btnStop").disabled = false;
-  updateStatus();
-  if (useWorker && trainWorker) trainWorker.postMessage({ type: "start" });
-  else scheduleChunk();
-}
-
 function resumeTrainingIfNeeded() {
   // Worker学習中はバックグラウンドでも継続するため再スケジュール不要。
   // メインスレッド学習時のみrAFを再開する。
@@ -665,8 +661,6 @@ function resumeTrainingIfNeeded() {
 function startTraining() {
   const wasWorker = useWorker && trainWorker;
   stopTraining();
-  userStopped = false;
-  autoStarted = true;
   // Worker学習ではパラメータ実体はWorker側で初期化され、
   // snapshotメッセージでメイン側のPに反映される。
   // フォールバック時は従来どおりメイン側で初期化する。
@@ -691,7 +685,6 @@ function startTraining() {
 function stopTraining() {
   const wasTraining = training;
   training = false;
-  userStopped = true;
   if (useWorker && trainWorker) {
     try { trainWorker.postMessage({ type: "stop" }); } catch (e) { /* ignore */ }
   }
@@ -704,12 +697,66 @@ function refreshDemos() {
   updateEmbedding();
   updatePosition();
   drawAttention();
+  drawPrediction();
   updateStatus();
+}
+
+// STEP 4: 次の文字の確率を出す。forward の最後の位置のロジットを、
+// 温度つきソフトマックスで確率に変え、上位10文字を棒で表示する。
+function softmaxWithTemp(logits, temp) {
+  let mx = -Infinity;
+  for (let i = 0; i < logits.length; i++) mx = Math.max(mx, logits[i] / temp);
+  let sum = 0;
+  const probs = new Float64Array(logits.length);
+  for (let i = 0; i < logits.length; i++) {
+    probs[i] = Math.exp(logits[i] / temp - mx);
+    sum += probs[i];
+  }
+  for (let i = 0; i < logits.length; i++) probs[i] /= sum;
+  return probs;
+}
+
+function nextCharProbs(text, temp) {
+  const toks = [];
+  for (const ch of Array.from(text)) toks.push(TOK[ch] === undefined ? TOK[" "] : TOK[ch]);
+  if (toks.length === 0) toks.push(TOK[" "]);
+  const seq = toks.slice(-TL);
+  const fwd = forward(P, [seq]);
+  return softmaxWithTemp(fwd.logits[0][seq.length - 1], temp);
+}
+
+function drawPrediction() {
+  const text = $("predText").value;
+  const temp = parseFloat($("predTemp").value);
+  $("predTempVal").textContent = temp.toFixed(2);
+  const probs = nextCharProbs(text, temp);
+  const items = [];
+  for (let i = 0; i < V; i++) items.push([i, probs[i]]);
+  items.sort((a, b) => b[1] - a[1]);
+  const top = items.slice(0, 10);
+  const pMax = Math.max(top[0][1], 1e-9);
+  const box = $("predBars");
+  box.innerHTML = "";
+  for (const item of top) {
+    const id = item[0], p = item[1];
+    const ch = VOCAB[id] === " " ? "空白" : VOCAB[id];
+    const row = document.createElement("div");
+    row.className = "rankrow";
+    row.innerHTML = '<span class="char pred">' + escapeHtml(ch) + '</span>' +
+      '<div class="track"><div class="fill" style="width:' + Math.max(2, Math.round(p / pMax * 100)) + '%"></div></div>' +
+      '<span class="val">' + (p * 100).toFixed(1) + '%</span>';
+    box.appendChild(row);
+  }
+  const topId = top[0][0], topP = top[0][1];
+  const topCh = VOCAB[topId] === " " ? "空白" : VOCAB[topId];
+  $("predNote").textContent = trainStep >= STEPS
+    ? "いまのモデルでは「" + topCh + "」が " + (topP * 100).toFixed(1) + "% で1位です（温度 " + temp.toFixed(2) + "）。"
+    : "まだ学習中なので、確率はデタラメに近いです。学習が終わると、上の棒がはっきり偏ってきます。";
 }
 
 function doGenerate(again) {
   const seed = $("genSeed").value;
-  const temp = parseFloat($("tempRange").value);
+  const temp = parseFloat($("predTemp").value);
   const toks = [];
   for (const ch of Array.from(seed)) {
     const id = TOK[ch];
@@ -723,8 +770,12 @@ function doGenerate(again) {
   const seedLen = Array.from(seed).length;
   out.innerHTML = '<span class="seed">' + escapeHtml(seed) + '</span>' + escapeHtml(text.slice(seedLen));
   const cur = lossHistory.length ? lossHistory[lossHistory.length - 1].toFixed(2) : "--";
-  $("genNote").textContent = (trainStep >= STEPS ? "学習済みモデルで生成しました。" : "まだ学習途中（ロス " + cur + "）です。学習が終わると結果が変わります。") +
-    " 温度 " + temp.toFixed(2) + "（低いほど堅実、高いほど自由）";
+  const state = trainStep >= STEPS
+    ? "学習済みモデルで生成しました。"
+    : (trainStep === 0
+      ? "まだ学習していないので、結果はデタラメです。数秒待つか、学習の章で学習し直してください。"
+      : "まだ学習途中（ロス " + cur + "）です。学習が終わると結果が変わります。");
+  $("genNote").textContent = state + " 温度 " + temp.toFixed(2) + "（低いほど堅実、高いほど自由）";
 }
 
 $("embChar1").addEventListener("input", updateEmbedding);
@@ -736,12 +787,13 @@ $("posB").addEventListener("change", updatePosition);
 $("attText").addEventListener("input", drawAttention);
 $("attLayer").addEventListener("change", drawAttention);
 $("attHead").addEventListener("change", drawAttention);
-$("tempRange").addEventListener("input", () => { $("tempVal").textContent = parseFloat($("tempRange").value).toFixed(2); });
+$("predText").addEventListener("input", drawPrediction);
+$("predTemp").addEventListener("input", drawPrediction);
 $("genSeed").addEventListener("keydown", ev => { if (ev.key === "Enter") doGenerate(); });
 
 // ボタンのクリックもここで一括して割り当てる（HTML側にはスクリプトを書かない）。
 $("btnReadIntro").addEventListener("click", () => $("intro").scrollIntoView());
-$("btnGotoStep4").addEventListener("click", () => $("step4").scrollIntoView());
+$("btnGotoStep5").addEventListener("click", () => $("step5").scrollIntoView());
 $("btnRandomEmb1").addEventListener("click", () => randomEmb(1));
 $("btnRandomEmb2").addEventListener("click", () => randomEmb(2));
 $("btnShowAtt").addEventListener("click", drawAttention);
@@ -753,6 +805,7 @@ $("btnGenerateAgain").addEventListener("click", () => doGenerate(true));
 try { updateEmbedding(); } catch (e) { console.error("Embedding描画エラー:", e); }
 try { updatePosition(); } catch (e) { console.error("位置情報描画エラー:", e); }
 try { drawAttention(); } catch (e) { console.error("Attention描画エラー:", e); }
+try { drawPrediction(); } catch (e) { console.error("予測描画エラー:", e); }
 try { updateStatUI(); } catch (e) { console.error("ロスチャート描画エラー:", e); }
 try { updateStatus(); } catch (e) { console.error("ステータス表示エラー:", e); }
 
@@ -784,14 +837,11 @@ try { updateStatus(); } catch (e) { console.error("ステータス表示エラ�
 })();
 
 // 学習用Workerをworker.jsから起動する。使えない環境ではメインスレッドにフォールバックする。
-// 失敗時は従来のメインスレッド学習にフォールバックする。
+// ページを開いたら自動で学習を始める。STEP 1〜4 は学習済みの数字を見せる。
 try { setupTrainWorker(); } catch (e) { console.error("Worker初期化エラー:", e); }
-setTimeout(startAutoTraining, 600);
-setInterval(() => {
-  if (!autoStarted && !userStopped && trainStep < STEPS && document.readyState === "complete") {
-    startAutoTraining();
-  }
-}, 1000);
+setTimeout(() => {
+  if (!training && trainStep === 0) startTraining();
+}, 600);
 // 画面幅が変わったら図版だけ描き直す（文字サイズを保つ）。
 let canvasResizeTimer = null;
 window.addEventListener("resize", () => {
